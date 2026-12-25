@@ -1,0 +1,9 @@
+.scroll{
+    overflow: auto;
+    scrollbar-width: none;
+}
+
+/* colors */
+.MainColor{
+   background-color: #9031fd;
+}
