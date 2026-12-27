@@ -13,6 +13,9 @@ import TrackOrders from './pages/order/TrackOrders';
 import Contact from './pages/more/contact';
 import Offers from './pages/more/offers';
 import AboutUs from './pages/more/aboutUs';
+import Admin from './pages/admin/adminPage';
+import AddProduct from './pages/admin/addProduct';
+import ResponceStatus from './pages/reusable-pages/ResponceStatus';
 
 
 const router = createBrowserRouter([
@@ -77,6 +80,21 @@ const router = createBrowserRouter([
   {
     path:"/aboutUs",
     element:<><AboutUs></AboutUs></>
+  },
+  {
+    path:"/admin",
+    element:<><Admin></Admin></>
+  },
+  {
+  path:"/result",
+  element:<><ResponceStatus></ResponceStatus></>
+  },
+
+  // admin all pages
+
+   {
+    path:"/addProduct",
+    element:<><AddProduct></AddProduct></>
   },
 
 

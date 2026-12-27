@@ -38,6 +38,8 @@ function Navbar() {
                 <Link to={"/contact"}><li className="rounded-lg px-4 py-3 text-sm hover:bg-violet-50 hover:text-violet-600 cursor-pointer transition">Contact</li></Link>
                 <Link to={"/offers"}><li className="rounded-lg px-4 py-3 text-sm hover:bg-violet-50 hover:text-violet-600 cursor-pointer transition">Offers</li></Link>
                 <Link to={"/aboutUs"}><li className="rounded-lg px-4 py-3 text-sm hover:bg-violet-50 hover:text-violet-600 cursor-pointer transition">About Us</li></Link>
+                 <Link to={"/admin"}><li className="rounded-lg px-4 py-3 text-sm hover:bg-violet-50 hover:text-violet-600 cursor-pointer transition">Admin</li></Link>
+               
             
               </ul>
             </div>
@@ -71,6 +73,8 @@ function Navbar() {
                 <Link to={"/contact"} onClick={closeMenu}><li className="list-none text-sm text-gray-500 hover:text-violet-600">Contact</li></Link>
                 <Link to={"/offers"} onClick={closeMenu}><li className="list-none text-sm text-gray-500 hover:text-violet-600">Offers</li></Link>
                  <Link to={"/aboutUs"} onClick={closeMenu}><li className="list-none text-sm text-gray-500 hover:text-violet-600">About Us</li></Link>
+                    <Link to={"/admin"} onClick={closeMenu}><li className="list-none text-sm text-gray-500 hover:text-violet-600">Admin</li></Link>
+       
        
               </div>
             )}
