@@ -1,9 +1,12 @@
 
-import React from "react";
+import React, { useState } from "react";
 import Navbar from "../reusable-pages/Navbar";
 import ItemHeading from "../reusable-pages/itemHeading";
 import { FaPlus, FaShoppingBag, FaUndo, FaRupeeSign, FaBox, FaCheckCircle, FaExclamationTriangle, FaArrowUp, FaArrowDown, FaArrowRight } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link, Links } from "react-router-dom";
+import { toast } from "sonner";
+import { GetAllProducts } from "../../sevice/produtctService";
+import { useEffect } from "react";
 
 const monthlyData = [
     { title: "Last Month Revenue", value: "₹65,850", icon: <FaRupeeSign />, color: "purple", change: "Previous month" },
@@ -15,11 +18,6 @@ const orderData = [
     { title: "Current Month Orders", value: "248", icon: <FaShoppingBag />, color: "purple", change: "+34% from last month", up: true }
 ];
 
-const productData = [
-    { title: "Total Products", value: "356", icon: <FaBox />, color: "purple", description: "Products in inventory" },
-    { title: "Active Products", value: "320", icon: <FaCheckCircle />, color: "green", description: "Currently available" },
-    { title: "Out of Stock", value: "36", icon: <FaExclamationTriangle />, color: "orange", description: "Need restocking" }
-];
 
 const colors = {
     purple: "bg-purple-50 text-purple-600",
@@ -41,6 +39,33 @@ const Card = ({ item }) => (
 );
 
 export default function Admin() {
+
+    const [product , setProduct] = useState([]);
+        const totalProducts = product.length;
+
+    const activeProduct = product.filter((item) => item.status !== "Pending");
+     
+    const productData = [
+    { title: "Total Products", value:totalProducts, icon: <FaBox />, color: "purple", description: "Products in inventory" },
+    { title: "Active Products", value: activeProduct.length, icon: <FaCheckCircle />, color: "green", description: "Currently available" },
+    { title: "Out of Stock", value: "0", icon: <FaExclamationTriangle />, color: "orange", description: "Need restocking" }
+];
+
+  // call all admin products
+   useEffect(() => {
+        const fetchProducts = async () => {
+            try {
+                const res = await GetAllProducts();
+                setProduct(res.data);
+            } catch (error) {
+                toast.error("Failed to fetch products");
+            }
+        };
+        fetchProducts();
+    }, []);
+    
+
+
     return (
         <>
             <Navbar />
@@ -100,6 +125,9 @@ export default function Admin() {
                     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-5">
                         {productData.map((item, i) => <Card key={i} item={item} />)}
                     </section>
+                    <div className="show-all-product mt-5">
+                        <Link to={"/allProducts"} state={product}>  <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-lg bg-purple-600 py-3 text-sm font-semibold text-white shadow-md cursor-pointer shadow-purple-100 transition hover:bg-purple-700"><FaCheckCircle /> See Products</button> </Link>
+                    </div>
 
                     {/* Inventory Summary */}
                     <section className="mt-6 bg-white border border-slate-100 rounded-2xl p-5 sm:p-6 shadow-sm">

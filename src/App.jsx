@@ -4,7 +4,6 @@ import { RouterProvider } from "react-router/dom";
 import Home from './pages/home/Home';
 import './App.css'
 import Shop from './pages/shop/Shop';
-import ProductDetails from './pages/product/ProductDetails';
 import Register from './pages/user/Register';
 import Login from './pages/user/Login';
 import Cart from './pages/cart/Cart';
@@ -15,7 +14,10 @@ import Offers from './pages/more/offers';
 import AboutUs from './pages/more/aboutUs';
 import Admin from './pages/admin/adminPage';
 import AddProduct from './pages/admin/addProduct';
-import ResponceStatus from './pages/reusable-pages/ResponceStatus';
+import { AllProduct } from './pages/admin/allProducts';
+import { Product } from './pages/admin/product';
+import { Toaster } from 'sonner';
+import EditProduct from './pages/admin/editProduct';
 
 
 const router = createBrowserRouter([
@@ -33,7 +35,7 @@ const router = createBrowserRouter([
   // product items 
    {
     path: "/productDetails",
-    element:<><ProductDetails></ProductDetails></>,
+    element:<><Product></Product></>,
   },
 
   // add cart page 
@@ -42,11 +44,6 @@ const router = createBrowserRouter([
     path:"/cart",
     element:<><Cart></Cart></>,
   },
-   {
-    path:"/productDetails",
-    element:<><ProductDetails></ProductDetails></>,
-  },
-
   // user 
   {
     path:"/login",
@@ -85,17 +82,21 @@ const router = createBrowserRouter([
     path:"/admin",
     element:<><Admin></Admin></>
   },
-  {
-  path:"/result",
-  element:<><ResponceStatus></ResponceStatus></>
-  },
 
   // admin all pages
 
-   {
+  {
     path:"/addProduct",
     element:<><AddProduct></AddProduct></>
   },
+  {
+    path:"/allProducts",
+    element:<><AllProduct></AllProduct></>
+  },
+  {
+    path:"/editProduct",
+    element:<><EditProduct></EditProduct></>
+  }
 
 
 
@@ -105,7 +106,10 @@ const router = createBrowserRouter([
 
 function App() {
   return (
+ <>
+ <Toaster position="top-center" richColors />
  <RouterProvider router={router} />
+ </>
   )
 }
 

@@ -7,6 +7,10 @@ export  async function AddNewProduct(data ){
 }
 
 // all procut 
+export async function GetAllProducts() {
+    const res = await axios.get("http://localhost:8080/product/allProducts");
+    return res;
+}
 
 // delete product 
 
