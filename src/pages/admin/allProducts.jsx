@@ -1,158 +1,109 @@
 
+import React, { useState } from "react";
 import Navbar from "../reusable-pages/Navbar";
-import { FaClock, FaCheckCircle, FaPlus, FaBox } from "react-icons/fa";
-import { Link, useNavigate} from "react-router-dom";
-import { useLocation } from "react-router-dom";
-
+import { FaClock, FaCheckCircle, FaPlus, FaBan } from "react-icons/fa";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { FaTrash, FaBox, FaEdit, FaEye } from "react-icons/fa";
 
 export function AllProduct() {
 
     const navigate = useNavigate();
     const location = useLocation();
-    const product = location.state;
+    const product = Array.isArray(location.state) ? location.state : [];
 
-    const pendingProduct = product.filter(data => data.status === "Pending");
-    const activeProduct = product.filter(data => data.status === "Active");
+    const [selected, setSelected] = useState("Active");
 
-  
-    const ProductCard = ({ product }) => {
+    const activeProduct = product.filter(data => data.status === "Active" && Number(data.stock) > 0);
+    const pendingProduct = product.filter(data => data.status === "Pending" && Number(data.stock) > 0);
+    const outOfStockProduct = product.filter(data => Number(data.stock) <= 0);
 
-        const actualPrice = product.regularPrice ?? 0;
-        const currentPrice = product.salePrice ?? actualPrice;
+    const selectedProducts = selected === "Active" ? activeProduct : selected === "Pending" ? pendingProduct : selected === "OutOfStock" ? outOfStockProduct : product;
+      
+const ProductCard = ({ product }) => {
+    const actualPrice = product.regularPrice ?? 0;
+    const currentPrice = product.salePrice ?? actualPrice;
+    const discount = actualPrice > currentPrice ? Math.round(((actualPrice - currentPrice) / actualPrice) * 100) : 0;
 
-        const discount = actualPrice > currentPrice  ? Math.round(((actualPrice - currentPrice) / actualPrice) * 100)  : 0;
-
-       return (
-    <div className="product w-full min-h-32 p-2 gap-3 rounded-2xl shadow border border-purple-300 flex items-center">
-
-        <div className="img bg-purple-100 w-28 sm:w-36 h-28 shrink-0 rounded-xl overflow-hidden">
-            <img src={product.img} alt={product.name} className="h-full w-full object-cover" />
-        </div>
-
-        <div className="daa flex-1 min-w-0 flex items-center justify-between gap-3">
-
-            <div className="left min-w-0 flex flex-col gap-1">
-                <h2 className="font-semibold text-gray-800 truncate">{product.name}</h2>
-
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-bold text-purple-700">₹{product.salePrice}</span>
-                    <span className="text-sm text-gray-400 line-through">₹{product.regularPrice}</span>
-                    <span className="text-xs font-semibold text-green-600">
-                        {Math.round(((product.regularPrice - product.salePrice) / product.regularPrice) * 100)}% OFF
-                    </span>
+    return (
+        <>
+            <div className="product-card border flex gap-3 rounded-2xl p-2 border-purple-200 h-35 shadow-sm hover:shadow-md hover:border-purple-400 transition-all duration-300 bg-white">
+                <div className="data-1 h-30 w-30 rounded-2xl shadow-sm overflow-hidden bg-gray-50 shrink-0">
+                    <div className="img h-full w-full">
+                        <img src={product.imageUrl} className="h-full w-full rounded-2xl object-cover" alt={product.name} />
+                    </div>
                 </div>
-
-                <p className="text-sm text-gray-600">
-                    Available Stock: <span className="font-semibold">{product.stock}</span>
-                </p>
-
-                <p className="text-sm text-gray-500 truncate">
-                    Brand: {product.brand}
-                </p>
+                <div className="data-2 w-full flex flex-col justify-between h-full min-w-0">
+                    <div className="space-y-1">
+                        <p className="font-bold text-gray-800 truncate">{product.name}</p>
+                        <p className="flex items-center gap-2 text-sm">
+                            <span className="font-bold text-gray-900">₹{currentPrice}</span>
+                            {actualPrice > currentPrice && <span className="text-gray-400 line-through text-xs">₹{actualPrice}</span>}
+                            {discount > 0 && <span className="text-green-600 text-xs font-semibold">{discount}% OFF</span>}
+                        </p>
+                        <p className="text-xs text-gray-500">Stock: <span className="font-semibold text-gray-700">{product.stock}</span></p>
+                        <p className="text-xs">Status: <span className={`font-semibold ${product.status === "Active" ? "text-green-600" : "text-orange-500"}`}>{product.status}</span></p>
+                    </div>
+                    <div className="flex gap-5 border border-purple-100 rounded-lg justify-center items-center w-full h-7 bg-purple-50">
+                     <Link to={"/editProduct"} state={product}>   <button className="text-blue-600 hover:text-blue-800 hover:scale-110 transition" title="Edit"><FaEdit /></button></Link>              
+                     <Link to={"/productDetails"} state={product}>  <button className="text-green-600 hover:text-green-800 hover:scale-110 transition" title="View"><FaEye /></button></Link>
+                    </div>
+                </div>
             </div>
+        </>
+    );
+};
 
-            <div className="right shrink-0 flex flex-col gap-2">
-                <button onClick={() => navigate("/editProduct", { state: product })} className="px-3 sm:px-5 py-2 text-sm rounded-lg bg-purple-600 text-white hover:bg-purple-700">
-                    Edit
-                </button>
 
-                <button onClick={() => navigate("/productDetails", { state: product })} className="px-3 sm:px-5 py-2 text-sm rounded-lg border border-purple-500 text-purple-700 hover:bg-purple-50">
-                    Show
-                </button>
+    const CategoryCard = ({ title, count, icon, type, color, bg }) => (
+    <button onClick={() => setSelected(type)} className={`min-w-0 w-full text-left rounded-xl border border-purple-300 shadow-purple-100 hover:border-purple-400 sm:p-5 transition-all hover:shadow-md ${selected === type ? `border-${color}-500 ${bg} shadow-md` : "border-gray-100 bg-white hover:border-purple-200"}`}>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div className="min-w-0 text-center sm:text-left">
+                <p className="text-[10px] sm:text-sm font-semibold text-gray-500 leading-tight">{title}</p>
+                <h2 className="text-xl sm:text-3xl font-bold text-gray-800 mt-2">{count}</h2>
+                <p className="hidden sm:block text-xs text-gray-400 mt-2">View products</p>
             </div>
-
+            <div className={`w-8 h-8 sm:w-12 sm:h-12 shrink-0 rounded-lg flex items-center justify-center text-sm sm:text-xl ${bg} text-${color}-600`}>{icon}</div>
         </div>
-    </div>
-);
-    };
+    </button>
+   );
 
     return (
         <>
             <Navbar />
-
-            <div className="min-h-screen bg-gray-50 px-4 py-8 pt-28 text-gray-800 sm:px-6 lg:px-10">
-
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold sm:text-3xl">All Products</h1>
-                        <p className="mt-2 text-sm text-gray-500">Manage your active and pending products</p>
-                    </div>
-
-                <Link to={"/addProduct"} >
-                <button type="button" className="flex cursor-pointer items-center gap-2 rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-700">
-                        <FaPlus /> Add Product
-                    </button>
-                </Link>
-                </div>
-
-                <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-
-                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-                        <div className="mb-3 flex items-center gap-3 text-purple-600">
-                            <FaBox /> <span className="text-sm">Total Products</span>
+            <main className="min-h-screen bg-gray-50 px-4 py-8 pt-28 sm:px-6 lg:px-10">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                        <div>
+                            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">All Products</h1>
+                            <p className="mt-2 text-sm text-gray-500">Manage all your products from one place.</p>
                         </div>
-                        <h2 className="text-3xl font-bold">{product.length}</h2>
+                        <Link to="/addProduct" className="flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-700">
+                            <FaPlus /> Add Product
+                        </Link>
                     </div>
+                   
+                   <div className="mb-8">
+                       <h2 className="text-lg font-bold text-gray-800 mb-4">Product Categories</h2>
+                    <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                      <CategoryCard title="Active" count={activeProduct.length} icon={<FaCheckCircle />} type="Active" color="green" bg="bg-green-50" />
+                      <CategoryCard title="Pending" count={pendingProduct.length} icon={<FaClock />} type="Pending" color="yellow" bg="bg-yellow-50" />
+                      <CategoryCard title="Out of Stock" count={outOfStockProduct.length} icon={<FaBan />} type="OutOfStock" color="red" bg="bg-red-50" />
+                    </div>
+                     </div>
+                   
 
-                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-                        <div className="mb-3 flex items-center gap-3 text-green-600">
-                            <FaCheckCircle /> <span className="text-sm">Active Products</span>
-                        </div>
-                        <h2 className="text-3xl font-bold">{activeProduct.length}</h2>
-                    </div>
-
-                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-                        <div className="mb-3 flex items-center gap-3 text-yellow-600">
-                            <FaClock /> <span className="text-sm">Pending Products</span>
-                        </div>
-                        <h2 className="text-3xl font-bold">{pendingProduct.length}</h2>
-                    </div>
+                    <section className="rounded-2xl border  border-gray-100 grid sm:grid-cols-1 gap-3 lg:grid-cols-2  p-4 shadow-sm">
+                                {selectedProducts.length > 0 ? selectedProducts.map(item => <ProductCard key={item.id} product={item} />) : (
+                                <div className="py-16 flex justify-center items-center flex-col ">
+                                    <FaBox className="mx-auto mb-3 text-4xl text-gray-300" />
+                                    <h3 className="font-semibold text-gray-700">No products found</h3>
+                                    <p className="mt-1 text-sm text-gray-400">There are no products in this category.</p>
+                                </div>
+                            )}
+                    </section>
 
                 </div>
-
-                {product.length === 0 ? (
-                    <div className="rounded-2xl border border-gray-100 bg-white py-20 text-center shadow-sm">
-                        <FaBox className="mx-auto mb-3 text-4xl text-gray-300" />
-                        <h2 className="font-semibold text-gray-700">No products found</h2>
-                        <p className="mt-1 text-sm text-gray-400">Start by adding your first product.</p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-
-                        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
-                            <div className="mb-5 flex items-center justify-between">
-                                <div>
-                                    <h2 className="flex items-center gap-2 text-lg font-bold"><FaCheckCircle className="text-green-500" /> Active Products</h2>
-                                    <p className="mt-1 text-xs text-gray-500">Approved and published products</p>
-                                </div>
-                                <span className="rounded-full bg-green-50 px-3 py-1 text-sm text-green-600">{activeProduct.length}</span>
-                            </div>
-
-                            <div className="space-y-3">
-                                {activeProduct.map(item => <ProductCard key={item.id} product={item} />)}
-                                {activeProduct.length === 0 && <p className="py-10 text-center text-gray-400">No active products found.</p>}
-                            </div>
-                        </section>
-
-                        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
-                            <div className="mb-5 flex items-center justify-between">
-                                <div>
-                                    <h2 className="flex items-center gap-2 text-lg font-bold"><FaClock className="text-yellow-500" /> Pending Products</h2>
-                                    <p className="mt-1 text-xs text-gray-500">Products waiting for approval</p>
-                                </div>
-                                <span className="rounded-full bg-yellow-50 px-3 py-1 text-sm text-yellow-600">{pendingProduct.length}</span>
-                            </div>
-
-                            <div className="space-y-3">
-                                {pendingProduct.map(item => <ProductCard key={item.id} product={item} />)}
-                                {pendingProduct.length === 0 && <p className="py-10 text-center text-gray-400">No pending products found.</p>}
-                            </div>
-                        </section>
-
-                    </div>
-                )}
-
-            </div>
+            </main>
         </>
     );
 }

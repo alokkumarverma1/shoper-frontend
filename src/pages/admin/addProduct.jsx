@@ -13,7 +13,7 @@ export default function AddProduct() {
     const [product, setProduct] = useState({
         name: "", description: "", category: "", subCategory: "", brand: "",
         regularPrice: "", salePrice: "", stock: "", weight: "", warranty: "",
-        returnPolicy: "RETURNABLE"
+        returnPolicy: "RETURNABLE" , status: "Pending",
     });
 
     const [tags, setTags] = useState([]);
@@ -40,7 +40,7 @@ export default function AddProduct() {
     };
 
     const addSpecification = () => {
-        setSpecifications([...specifications, { key: "", value: "" }]);
+        setSpecifications([...specifications, { key: "", data: "" }]);
     };
 
     const updateSpecification = (index, field, value) => {
@@ -78,7 +78,7 @@ export default function AddProduct() {
             tags,
             specifications: specificationsData.map(item => ({
                 key: item.key.trim(),
-                value: item.value.trim()
+                value: item.data
             }))
         };
 

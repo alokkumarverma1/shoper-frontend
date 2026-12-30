@@ -129,16 +129,6 @@ export default function Admin() {
                         <Link to={"/allProducts"} state={product}>  <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-lg bg-purple-600 py-3 text-sm font-semibold text-white shadow-md cursor-pointer shadow-purple-100 transition hover:bg-purple-700"><FaCheckCircle /> See Products</button> </Link>
                     </div>
 
-                    {/* Inventory Summary */}
-                    <section className="mt-6 bg-white border border-slate-100 rounded-2xl p-5 sm:p-6 shadow-sm">
-                        <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-sm font-semibold text-slate-700">Inventory Availability</h3>
-                            <span className="text-sm font-bold text-purple-600">90%</span>
-                        </div>
-                        <div className="w-full h-2.5 bg-orange-100 rounded-full overflow-hidden"><div className="w-[90%] h-full bg-gradient-to-r from-purple-500 to-violet-400 rounded-full" /></div>
-                        <p className="text-xs text-slate-400 mt-3">320 products available out of 356 total products.</p>
-                    </section>
-
                 </div>
             </main>
         </>
